@@ -1,0 +1,21 @@
+openalex_id,name,orcid,current_affiliation,current_country,openalex_cited_by_count,openalex_h_index,openalex_i10_index
+https://openalex.org/A5100700361,Kaiming He,https://orcid.org/0000-0001-7318-9658,Guangdong Academy of Medical Sciences,CN,556637,85,121
+https://openalex.org/A5086198262,Yoshua Bengio,https://orcid.org/0000-0002-9322-3515,Centre Universitaire de Mila,DZ,458609,185,717
+https://openalex.org/A5100824251,Shaoqing Ren,,Anhui University of Finance and Economics,CN,352866,19,19
+https://openalex.org/A5049246408,Ross Girshick,,Allen Institute,US,352135,84,137
+https://openalex.org/A5100362465,Xiangyu Zhang,https://orcid.org/0000-0003-2138-4608,Chongqing University of Posts and Telecommunications,CN,317650,76,200
+https://openalex.org/A5100785015,Jian Sun,https://orcid.org/0000-0002-6178-4166,Beijing Institute of Technology,CN,272095,56,96
+https://openalex.org/A5001226970,Yann LeCun,,Courant Institute of Mathematical Sciences,US,251127,119,282
+https://openalex.org/A5062753972,Vladimir Vapnik,,Columbia University,US,224929,70,108
+https://openalex.org/A5029105520,Trevor Darrell,https://orcid.org/0000-0001-5453-8533,Berkeley College,US,204943,139,484
+https://openalex.org/A5057866698,Piotr Dollár,,,,203574,65,88
+https://openalex.org/A5006446297,Ilya Sutskever,,,,202349,63,95
+https://openalex.org/A5049812527,Michael I. Jordan,https://orcid.org/0000-0001-8935-817X,Institut national de recherche en sciences et technologies du numérique,FR,181093,163,644
+https://openalex.org/A5045981348,Olaf Ronneberger,https://orcid.org/0000-0002-4266-1515,University of Freiburg,DE,179243,52,95
+https://openalex.org/A5002183320,Christian Szegedy,https://orcid.org/0000-0003-4295-1851,,,173593,26,43
+https://openalex.org/A5003562101,Oriol Vinyals,https://orcid.org/0000-0001-7848-7283,,,173584,93,168
+https://openalex.org/A5001254143,Luc Van Gool,https://orcid.org/0000-0002-3445-5711,"Sofia University ""St. Kliment Ohridski""",BG,172760,167,928
+https://openalex.org/A5001594573,Jitendra Malik,https://orcid.org/0000-0003-3695-1580,Berkeley College,US,168123,144,401
+https://openalex.org/A5046006076,Christopher D. Manning,https://orcid.org/0000-0001-6155-649X,Center for Applied Linguistics,US,165640,133,441
+https://openalex.org/A5090341705,Koray Kavukcuoglu,,,,164431,74,95
+https://openalex.org/A5031152245,Alex Krizhevsky,,,,146699,14,14
