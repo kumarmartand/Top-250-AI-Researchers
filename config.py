@@ -22,19 +22,26 @@ MAX_ORCID_TARGETS = 500
 RECENT_WORKS_LIMIT = 200
 TOP_WORKS_LIMIT = 100
 RECENCY_WINDOWS = (3, 5, 7)
+TRAJECTORY_BAND_THRESHOLDS = {
+    "accelerating": 70.0,
+    "stable": 45.0,
+}
 
 DEFAULT_MIN_AI_RELEVANCE = 30.0
 DEFAULT_MIN_ORIGIN_SCORE = 35.0
 DEFAULT_MIN_NAME_SIGNAL = 0.45
 
 DEFAULT_RANKING_WEIGHTS = {
-    "total_citations": 20.0,
-    "h_index": 14.0,
-    "i10_index": 6.0,
-    "origin_score": 28.0,
-    "experience_years": 6.0,
-    "recent_citations": 18.0,
-    "recent_publications": 8.0,
+    "total_citations": 18.0,
+    "h_index": 12.0,
+    "i10_index": 5.0,
+    "origin_score": 24.0,
+    "experience_years": 5.0,
+    "recent_citations": 14.0,
+    "recent_publications": 7.0,
+    "trajectory_score": 8.0,
+    "awards_score": 4.0,
+    "fellowships_score": 3.0,
 }
 
 BENCHMARK_VALIDATION_WEIGHTS = {
@@ -59,6 +66,71 @@ CONFIDENCE_THRESHOLDS = {
     "high": 70.0,
     "medium": 40.0,
 }
+
+RANKING_COMPONENT_LABELS = {
+    "total_citations": "Total citations",
+    "h_index": "H-index",
+    "i10_index": "i10-index",
+    "origin_score": "Indian-origin score",
+    "experience_years": "Experience",
+    "recent_citations": "Recent citations",
+    "recent_publications": "Recent publications",
+    "trajectory_score": "Trajectory",
+    "awards_score": "Awards",
+    "fellowships_score": "Fellowships",
+}
+
+RANKING_COMPONENT_DESCRIPTIONS = {
+    "total_citations": "Lifetime OpenAlex citation count, log-normalized against the candidate pool.",
+    "h_index": "OpenAlex h-index, used as a breadth-plus-impact indicator with moderate weight.",
+    "i10_index": "OpenAlex i10-index, useful as a supporting volume signal rather than a primary driver.",
+    "origin_score": "Probabilistic Indian-origin evidence score from name, education, affiliation, employment, bio, and co-author signals.",
+    "experience_years": "Career length derived from the first publication year in OpenAlex.",
+    "recent_citations": "Citations tied to the selected recent window of 3, 5, or 7 years.",
+    "recent_publications": "Publication count inside the selected recent window of 3, 5, or 7 years.",
+    "trajectory_score": "Momentum score from recent-vs-prior 3-year citation and publication trends plus 5-year activity share.",
+    "awards_score": "Evidence-backed award signal from public ORCID distinctions and biography text when present.",
+    "fellowships_score": "Evidence-backed fellowship signal from public ORCID distinctions, memberships, and biography text when present.",
+}
+
+ORIGIN_COMPONENT_LABELS = {
+    "name_signal": "Name signal",
+    "education_in_india_signal": "Education in India",
+    "india_affiliation_signal": "India affiliation history",
+    "india_employment_signal": "India employment history",
+    "coauthor_india_signal": "India co-author density",
+    "bio_keyword_signal": "Bio keyword signal",
+}
+
+AWARD_KEYWORDS = [
+    "award",
+    "awards",
+    "best paper",
+    "distinguished alumnus",
+    "distinguished researcher",
+    "distinguished service",
+    "honor",
+    "honour",
+    "laureate",
+    "medal",
+    "outstanding",
+    "prize",
+    "young investigator",
+]
+
+FELLOWSHIP_KEYWORDS = [
+    "aaai fellow",
+    "aaas fellow",
+    "acm fellow",
+    "distinguished fellow",
+    "fellow",
+    "fellowship",
+    "ieee fellow",
+    "informs fellow",
+    "research fellow",
+    "senior fellow",
+    "siam fellow",
+]
 
 INDIA_COUNTRY_CODES = {"IN"}
 INDIAN_KEYWORDS = [

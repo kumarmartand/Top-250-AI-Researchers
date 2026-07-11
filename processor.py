@@ -19,6 +19,7 @@ from config import (
 )
 
 ROOT_DIR = Path(__file__).resolve().parent
+OUTPUT_DIR = ROOT_DIR / "outputs"
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
@@ -33,10 +34,12 @@ from src.top250_ai.features import (  # noqa: E402
     compute_orcid_bio_signal,
     compute_orcid_education_signal,
     compute_orcid_employment_signal,
+    compute_orcid_honor_signals,
     compute_recency_metrics,
     compute_weighted_ranking,
     confidence_band,
     dedupe_works,
+    infer_latest_affiliation,
     parse_json_field,
     summarize_affiliation_countries,
     compute_name_signal,
@@ -75,6 +78,9 @@ def main() -> None:
         topics = parse_json_field(row["topics_json"], [])
         x_concepts = parse_json_field(row["x_concepts_json"], [])
         matched_queries = parse_json_field(row.get("matched_queries_json"), [])
+        latest_affiliation_name, latest_affiliation_country = infer_latest_affiliation(affiliations)
+        resolved_current_affiliation = row["current_affiliation"] if pd.notna(row["current_affiliation"]) else latest_affiliation_name
+        resolved_current_country = row["current_country"] if pd.notna(row["current_country"]) else latest_affiliation_country
 
         works_recent = load_cached_json(work_cache, "works", openalex_short_id, "publication_year_desc.json") or {}
         works_top = load_cached_json(work_cache, "works", openalex_short_id, "cited_by_count_desc.json") or {}
@@ -90,6 +96,7 @@ def main() -> None:
         education_signal, education_matches = compute_orcid_education_signal(orcid_record)
         orcid_employment_signal, orcid_employment_matches = compute_orcid_employment_signal(orcid_record)
         bio_signal, bio_matches = compute_orcid_bio_signal(orcid_record)
+        honor_signals = compute_orcid_honor_signals(orcid_record)
         merged_works = dedupe_works(works_recent, works_top)
         coauthor_signal, coauthor_ratio = compute_coauthor_india_signal(merged_works, row["name"])
 
@@ -106,7 +113,7 @@ def main() -> None:
         recency = compute_recency_metrics(counts_by_year, as_of_date)
 
         affiliation_country_history = summarize_affiliation_countries(affiliations)
-        is_outside_india = row["current_country"] not in {"IN"}
+        is_outside_india = bool(resolved_current_country and resolved_current_country not in {"IN"})
         strong_origin_signals = sum(
             [
                 name_signal >= DEFAULT_MIN_NAME_SIGNAL,
@@ -131,6 +138,7 @@ def main() -> None:
             "orcid_education_matches": education_matches,
             "orcid_employment_matches": orcid_employment_matches,
             "bio_keyword_matches": bio_matches,
+            "honors": honor_signals["honors_evidence"],
             "coauthor_india_ratio": round(coauthor_ratio, 4),
             "affiliation_country_history": affiliation_country_history,
         }
@@ -141,8 +149,10 @@ def main() -> None:
                 "openalex_short_id": openalex_short_id,
                 "name": row["name"],
                 "orcid": row["orcid"],
-                "current_affiliation": row["current_affiliation"],
-                "current_country": row["current_country"],
+                "openalex_current_affiliation": row["current_affiliation"],
+                "openalex_current_country": row["current_country"],
+                "current_affiliation": resolved_current_affiliation,
+                "current_country": resolved_current_country,
                 "total_citations": int(row["total_citations"]),
                 "h_index": int(row["h_index"]),
                 "i10_index": int(row["i10_index"]),
@@ -157,6 +167,11 @@ def main() -> None:
                 "bio_keyword_signal": bio_signal,
                 "origin_score": origin_score,
                 "origin_confidence_band": origin_band,
+                "awards_score": honor_signals["awards_score"],
+                "fellowships_score": honor_signals["fellowships_score"],
+                "award_count": int(honor_signals["award_count"]),
+                "fellowship_count": int(honor_signals["fellowship_count"]),
+                "honors_evidence_json": compact_json(honor_signals["honors_evidence"]),
                 "origin_evidence_json": compact_json(evidence),
                 "counts_by_year_json": compact_json(counts_by_year),
                 "affiliations_json": compact_json(affiliations),
@@ -224,6 +239,7 @@ def main() -> None:
         )
     }
     researchers["default_rank"] = researchers["openalex_id"].map(rank_map)
+    top = researchers[researchers["in_default_top_250"]].sort_values("ranking_score", ascending=False).head(args.top_n).copy()
 
     publications = pd.DataFrame(publication_rows)
     if not publications.empty:
@@ -231,6 +247,7 @@ def main() -> None:
     yearly_metrics = pd.DataFrame(yearly_rows)
 
     DATASET_DIR.mkdir(parents=True, exist_ok=True)
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     researchers.sort_values("ranking_score", ascending=False).to_parquet(
         DATASET_DIR / "researchers_processed.parquet", index=False
     )
@@ -246,6 +263,38 @@ def main() -> None:
         yearly_metrics.sort_values(["openalex_id", "year"]).to_parquet(
             DATASET_DIR / "yearly_metrics_processed.parquet", index=False
         )
+
+    output_columns = [
+        "default_rank",
+        "name",
+        "current_affiliation",
+        "current_country",
+        "total_citations",
+        "h_index",
+        "i10_index",
+        "origin_score",
+        "origin_confidence_band",
+        "experience_years",
+        "experience_bucket",
+        "recent_citation_sum_3y",
+        "recent_citation_sum_5y",
+        "recent_citation_sum_7y",
+        "recent_pub_count_3y",
+        "recent_pub_count_5y",
+        "recent_pub_count_7y",
+        "recent_activity_ratio",
+        "trajectory_score",
+        "trajectory_band",
+        "awards_score",
+        "fellowships_score",
+        "award_count",
+        "fellowship_count",
+        "ranking_score",
+    ]
+    top[output_columns].sort_values("default_rank").to_csv(
+        OUTPUT_DIR / "default_top250_ai_researchers.csv",
+        index=False,
+    )
 
     print(f"Wrote {len(researchers)} processed researchers")
     print(f"Default Top {args.top_n} contains {int(researchers['in_default_top_250'].sum())} researchers")

@@ -16,6 +16,8 @@ This project builds a local, cached ranking dashboard for the **Top 250 probable
   - `i10-index`
   - experience years and bucket
   - recent citations and publications over 3 / 5 / 7-year windows
+  - trajectory from recent-vs-prior 3-year momentum
+  - awards and fellowships from public ORCID evidence when available
   - a transparent, probabilistic Indian-origin score
 - writes local cached datasets to Parquet and JSON
 - serves an interactive Streamlit dashboard where ranking weights can be changed live
@@ -37,15 +39,17 @@ The dashboard still covers the requested researcher-quality parameters:
 - `i10-index`
 - experience
 - recent activity
+- trajectory
+- awards and fellowships
 - Indian-origin evidence
 
 ## Core files
 
-- [config.py](/Users/martandsingh/Documents/Codex/2026-07-02/do-one-thing-i-need-to/config.py)
-- [resolver.py](/Users/martandsingh/Documents/Codex/2026-07-02/do-one-thing-i-need-to/resolver.py)
-- [fetcher.py](/Users/martandsingh/Documents/Codex/2026-07-02/do-one-thing-i-need-to/fetcher.py)
-- [processor.py](/Users/martandsingh/Documents/Codex/2026-07-02/do-one-thing-i-need-to/processor.py)
-- [streamlit_app.py](/Users/martandsingh/Documents/Codex/2026-07-02/do-one-thing-i-need-to/streamlit_app.py)
+- [config.py](/Users/martandsingh/Documents/Codex/2026-07-02/do-one-thing-i-need-to/top%20250%20Researchers/config.py)
+- [resolver.py](/Users/martandsingh/Documents/Codex/2026-07-02/do-one-thing-i-need-to/top%20250%20Researchers/resolver.py)
+- [fetcher.py](/Users/martandsingh/Documents/Codex/2026-07-02/do-one-thing-i-need-to/top%20250%20Researchers/fetcher.py)
+- [processor.py](/Users/martandsingh/Documents/Codex/2026-07-02/do-one-thing-i-need-to/top%20250%20Researchers/processor.py)
+- [streamlit_app.py](/Users/martandsingh/Documents/Codex/2026-07-02/do-one-thing-i-need-to/top%20250%20Researchers/streamlit_app.py)
 
 ## Dataset outputs
 
@@ -88,6 +92,7 @@ python fetcher.py
 ```bash
 source work/.venv/bin/activate
 python processor.py
+python scripts/refresh_benchmark_validation.py
 ```
 
 ### 4. Launch the dashboard
@@ -116,6 +121,9 @@ The score is built from multiple inspectable components:
 - India-based employment history
 - India-related biography keywords when available
 - co-author density with India-based institutions
+- awards evidence from public ORCID distinctions and biography text
+- fellowship evidence from public ORCID distinctions, memberships, and biography text
+- trajectory from recent-vs-prior 3-year citation and publication momentum
 
 The dashboard exposes the component scores, their weights, and the evidence behind them.
 
@@ -124,6 +132,7 @@ The dashboard exposes the component scores, their weights, and the evidence behi
 - This ranking is only as complete as the AI candidate pool discovered from OpenAlex.
 - Indian-origin classification is inferential and should be treated cautiously.
 - ORCID education/employment data are often incomplete or absent.
+- ORCID awards and fellowships are also sparse, so those fields should be read as "evidence found publicly" rather than "complete honors history."
 - OpenAlex affiliation history is publication-affiliation history, not guaranteed degree history.
 - OpenAlex author identities can still contain profile-merging noise, so the dashboard is designed to expose evidence rather than hide it.
 
@@ -132,4 +141,4 @@ The dashboard exposes the component scores, their weights, and the evidence behi
 - [OpenAlex Authors API](https://developers.openalex.org/api-reference/authors)
 - [OpenAlex Works API](https://developers.openalex.org/api-reference/works)
 - [ORCID Public API](https://info.orcid.org/what-is-orcid/services/public-api/)
-- [Local research note](/Users/martandsingh/Documents/Codex/2026-07-02/do-one-thing-i-need-to/outputs/ai_researcher_dashboard_research.md)
+- [Benchmark validated output](/Users/martandsingh/Documents/Codex/2026-07-02/do-one-thing-i-need-to/top%20250%20Researchers/outputs/top250_ai_researchers_benchmark_validated.csv)
