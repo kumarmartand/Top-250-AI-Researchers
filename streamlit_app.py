@@ -7,21 +7,50 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from config import (
-    CONFIDENCE_THRESHOLDS,
-    DATASET_DIR,
-    DEFAULT_BENCHMARK_RANKING_WEIGHT,
-    DEFAULT_MIN_ORIGIN_SCORE,
-    DEFAULT_ORIGIN_COMPONENT_WEIGHTS,
-    DEFAULT_RANKING_WEIGHTS,
-    ORIGIN_COMPONENT_LABELS,
-    RANKING_COMPONENT_DESCRIPTIONS,
-    RANKING_COMPONENT_LABELS,
-)
+import config as cfg
 from src.top250_ai.features import combine_origin_components, compute_weighted_ranking, min_max_normalize
 
 
 BASE_DIR = Path(__file__).resolve().parent
+CONFIDENCE_THRESHOLDS = cfg.CONFIDENCE_THRESHOLDS
+DATASET_DIR = cfg.DATASET_DIR
+DEFAULT_BENCHMARK_RANKING_WEIGHT = cfg.DEFAULT_BENCHMARK_RANKING_WEIGHT
+DEFAULT_MIN_ORIGIN_SCORE = cfg.DEFAULT_MIN_ORIGIN_SCORE
+DEFAULT_ORIGIN_COMPONENT_WEIGHTS = cfg.DEFAULT_ORIGIN_COMPONENT_WEIGHTS
+DEFAULT_RANKING_WEIGHTS = cfg.DEFAULT_RANKING_WEIGHTS
+RANKING_COMPONENT_LABELS = getattr(
+    cfg,
+    "RANKING_COMPONENT_LABELS",
+    {
+        "total_citations": "Total citations",
+        "h_index": "H-index",
+        "i10_index": "i10-index",
+        "origin_score": "Indian-origin score",
+        "experience_years": "Experience",
+        "recent_citations": "Recent citations",
+        "recent_publications": "Recent publications",
+        "trajectory_score": "Trajectory",
+        "awards_score": "Awards",
+        "fellowships_score": "Fellowships",
+    },
+)
+RANKING_COMPONENT_DESCRIPTIONS = getattr(
+    cfg,
+    "RANKING_COMPONENT_DESCRIPTIONS",
+    {key: label for key, label in RANKING_COMPONENT_LABELS.items()},
+)
+ORIGIN_COMPONENT_LABELS = getattr(
+    cfg,
+    "ORIGIN_COMPONENT_LABELS",
+    {
+        "name_signal": "Name signal",
+        "education_in_india_signal": "Education in India",
+        "india_affiliation_signal": "India affiliation history",
+        "india_employment_signal": "India employment history",
+        "coauthor_india_signal": "India co-author density",
+        "bio_keyword_signal": "Bio keyword signal",
+    },
+)
 RANKING_COMPONENT_ORDER = list(RANKING_COMPONENT_LABELS.keys())
 ORIGIN_COMPONENT_ORDER = list(ORIGIN_COMPONENT_LABELS.keys())
 
